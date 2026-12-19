@@ -1,0 +1,33 @@
+{
+  "name": "ppdb-tpq-khoirul-ummah-backend",
+  "version": "1.0.0",
+  "description": "REST API Backend Sistem Informasi PPDB TPQ Khoirul Ummah",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js",
+    "seed:demo": "node src/scripts/seedDemoPasswords.js",
+    "test:smoke": "node src/scripts/smokeTest.js"
+  },
+  "keywords": [
+    "ppdb",
+    "tpq",
+    "express",
+    "mysql2"
+  ],
+  "license": "ISC",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "helmet": "^8.0.0",
+    "jsonwebtoken": "^9.0.3",
+    "multer": "^2.5.0",
+    "mysql2": "^3.12.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.9"
+  }
+}

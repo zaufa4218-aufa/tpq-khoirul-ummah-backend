@@ -1,0 +1,896 @@
+{
+  "info": {
+    "_postman_id": "7f3a1c2e-9b4d-4e8a-a1c5-202612040001",
+    "name": "PPDB TPQ Khoirul Ummah API v1",
+    "description": "Koleksi endpoint REST API Backend Sistem Informasi PPDB TPQ Khoirul Ummah (Express.js + MySQL).\n\nCara pakai cepat:\n1. Pastikan server berjalan di http://localhost:5000 (`npm run dev`).\n2. Jalankan `Login Parent (Demo)` atau `Login Admin (Demo)` — token JWT otomatis tersimpan ke collection variables (`parentToken` / `adminToken`).\n3. Variabel `registrationNumber` otomatis terisi saat Login Parent atau Create Registration Draft.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000/api/v1",
+      "type": "string"
+    },
+    {
+      "key": "parentToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "adminToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "registrationNumber",
+      "value": "PPD-2026-001",
+      "type": "string"
+    },
+    {
+      "key": "docKey",
+      "value": "aktaKelahiran",
+      "type": "string"
+    },
+    {
+      "key": "fonnteToken",
+      "value": "",
+      "type": "string",
+      "description": "Opsional: hanya diisi jika menguji endpoint Direct Fonnte API langsung dari Postman. Endpoint backend (/admin/whatsapp/*) otomatis memakai FONNTE_TOKEN dari backend/.env."
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Health Check",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["health"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Auth",
+      "item": [
+        {
+          "name": "Register Parent",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res?.success && res?.data?.token) {",
+                  "  pm.collectionVariables.set('parentToken', res.data.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"namaWali\": \"Siti Aminah\",\n  \"email\": \"siti.aminah@email.com\",\n  \"phone\": \"081298765432\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "register"]
+            }
+          }
+        },
+        {
+          "name": "Login Parent (Demo)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res?.success && res?.data?.token) {",
+                  "  pm.collectionVariables.set('parentToken', res.data.token);",
+                  "  if (res?.data?.user?.applicantId) {",
+                  "    pm.collectionVariables.set('registrationNumber', res.data.user.applicantId);",
+                  "  }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"ortu@demo.id\",\n  \"password\": \"demo1234\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "Login Admin (Demo)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res?.success && res?.data?.token) {",
+                  "  pm.collectionVariables.set('adminToken', res.data.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@demo.id\",\n  \"password\": \"admin1234\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "Get Current User (Me)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{parentToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "me"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Public Info",
+      "item": [
+        {
+          "name": "Get Full PPDB Info",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/public/ppdb-info",
+              "host": ["{{baseUrl}}"],
+              "path": ["public", "ppdb-info"]
+            }
+          }
+        },
+        {
+          "name": "Get Programs",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/public/programs",
+              "host": ["{{baseUrl}}"],
+              "path": ["public", "programs"]
+            }
+          }
+        },
+        {
+          "name": "Get Schedules",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/public/schedules",
+              "host": ["{{baseUrl}}"],
+              "path": ["public", "schedules"]
+            }
+          }
+        },
+        {
+          "name": "Get Requirements",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/public/requirements",
+              "host": ["{{baseUrl}}"],
+              "path": ["public", "requirements"]
+            }
+          }
+        },
+        {
+          "name": "Get FAQs",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/public/faqs",
+              "host": ["{{baseUrl}}"],
+              "path": ["public", "faqs"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Portal Orang Tua (Registrations)",
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{parentToken}}",
+            "type": "string"
+          }
+        ]
+      },
+      "item": [
+        {
+          "name": "Get My Registration",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/registrations/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["registrations", "me"]
+            }
+          }
+        },
+        {
+          "name": "Create Registration Draft",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res?.success && res?.data?.registrationId) {",
+                  "  pm.collectionVariables.set('registrationNumber', res.data.registrationId);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"namaLengkap\": \"Zaid Abdillah\",\n  \"namaPanggilan\": \"Zaid\",\n  \"nik\": \"3201012304190099\",\n  \"tempatLahir\": \"Bekasi\",\n  \"tanggalLahir\": \"2019-08-20\",\n  \"jenisKelamin\": \"L\",\n  \"anakKe\": 1,\n  \"jumlahSaudara\": 1,\n  \"program\": \"tahsin\",\n  \"riwayatPenyakit\": \"\",\n  \"namaAyah\": \"Ahmad\",\n  \"pekerjaanAyah\": \"Guru\",\n  \"namaIbu\": \"Aminah\",\n  \"pekerjaanIbu\": \"Wiraswasta\",\n  \"noWa\": \"081298765432\",\n  \"emailWali\": \"siti.aminah@email.com\",\n  \"alamat\": \"Jl. Anggrek No. 5, Bekasi\",\n  \"catatanKhusus\": \"\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/registrations",
+              "host": ["{{baseUrl}}"],
+              "path": ["registrations"]
+            }
+          }
+        },
+        {
+          "name": "Update Registration Draft",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"namaPanggilan\": \"Zaid\",\n  \"catatanKhusus\": \"Anak antusias belajar membaca Al-Qur'an.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/registrations/{{registrationNumber}}/draft",
+              "host": ["{{baseUrl}}"],
+              "path": ["registrations", "{{registrationNumber}}", "draft"]
+            }
+          }
+        },
+        {
+          "name": "Upload Document",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/registrations/{{registrationNumber}}/documents/:docKey",
+              "host": ["{{baseUrl}}"],
+              "path": ["registrations", "{{registrationNumber}}", "documents", ":docKey"],
+              "variable": [
+                {
+                  "key": "docKey",
+                  "value": "{{docKey}}",
+                  "description": "aktaKelahiran | kartuKeluarga | pasFoto | ktpWali | domisili"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Delete Document",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/registrations/{{registrationNumber}}/documents/:docKey",
+              "host": ["{{baseUrl}}"],
+              "path": ["registrations", "{{registrationNumber}}", "documents", ":docKey"],
+              "variable": [
+                {
+                  "key": "docKey",
+                  "value": "domisili",
+                  "description": "aktaKelahiran | kartuKeluarga | pasFoto | ktpWali | domisili"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Submit Registration",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/registrations/{{registrationNumber}}/submit",
+              "host": ["{{baseUrl}}"],
+              "path": ["registrations", "{{registrationNumber}}", "submit"]
+            }
+          }
+        },
+        {
+          "name": "Get My Registration Status & Timeline",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/registrations/me/status",
+              "host": ["{{baseUrl}}"],
+              "path": ["registrations", "me", "status"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Portal Admin",
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{adminToken}}",
+            "type": "string"
+          }
+        ]
+      },
+      "item": [
+        {
+          "name": "Get Admin Dashboard",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/dashboard",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "dashboard"]
+            }
+          }
+        },
+        {
+          "name": "List Applicants (Search, Filter, Pagination)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/applicants?status=all&program=all&academicPeriod=2026/2027&page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "applicants"],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "all"
+                },
+                {
+                  "key": "program",
+                  "value": "all"
+                },
+                {
+                  "key": "academicPeriod",
+                  "value": "2026/2027"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Applicant Detail",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/applicants/{{registrationNumber}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "applicants", "{{registrationNumber}}"]
+            }
+          }
+        },
+        {
+          "name": "Update Applicant Biodata",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"namaPanggilan\": \"Fauzi\",\n  \"catatanKhusus\": \"Diperbarui oleh admin TPQ.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/applicants/{{registrationNumber}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "applicants", "{{registrationNumber}}"]
+            }
+          }
+        },
+        {
+          "name": "Get Verification Queue",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/verifications?tab=pending",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "verifications"],
+              "query": [
+                {
+                  "key": "tab",
+                  "value": "pending",
+                  "description": "pending | fix | all"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Toggle Document Verification Checklist",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isVerified\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/applicants/{{registrationNumber}}/documents/:docKey",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "applicants", "{{registrationNumber}}", "documents", ":docKey"],
+              "variable": [
+                {
+                  "key": "docKey",
+                  "value": "foto",
+                  "description": "foto | pasFoto | aktaKelahiran | kartuKeluarga | ktpWali | domisili"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update Verification Status (fix / verified)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"verified\",\n  \"catatan\": \"Seluruh berkas persyaratan telah diperiksa dan dinyatakan lengkap.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/applicants/{{registrationNumber}}/status",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "applicants", "{{registrationNumber}}", "status"]
+            }
+          }
+        },
+        {
+          "name": "Set Final Decision (accepted / rejected)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"accepted\",\n  \"catatan\": \"Dinyatakan lulus seleksi administrasi.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/applicants/{{registrationNumber}}/decision",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "applicants", "{{registrationNumber}}", "decision"]
+            }
+          }
+        },
+        {
+          "name": "Get PPDB Reports",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/reports?status=all&program=all&academicPeriod=2026/2027",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "reports"],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "all"
+                },
+                {
+                  "key": "program",
+                  "value": "all"
+                },
+                {
+                  "key": "academicPeriod",
+                  "value": "2026/2027"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update Schedule Phase",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tanggal\": \"10 - 30 Oktober 2026\",\n  \"status\": \"active\",\n  \"current\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/schedules/:id",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "schedules", ":id"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "2"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update Setting (ppdb_config / tpq_profile / general_requirements)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"academicPeriod\": \"2026/2027\",\n  \"isRegistrationOpen\": true,\n  \"statusLabels\": {\n    \"draft\": \"Draf\",\n    \"pending\": \"Menunggu Verifikasi\",\n    \"fix\": \"Perlu Perbaikan\",\n    \"verified\": \"Terverifikasi\",\n    \"accepted\": \"Diterima\",\n    \"rejected\": \"Tidak Diterima\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/settings/:key",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "settings", ":key"],
+              "variable": [
+                {
+                  "key": "key",
+                  "value": "ppdb_config",
+                  "description": "tpq_profile | general_requirements | ppdb_config"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create FAQ",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"q\": \"Kapan jam belajar TPQ berlangsung?\",\n  \"a\": \"Kegiatan belajar dilaksanakan setiap sore pukul 16.00 - 17.30 WIB.\",\n  \"sortOrder\": 7,\n  \"isPublished\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/faqs",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "faqs"]
+            }
+          }
+        },
+        {
+          "name": "Update FAQ",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"q\": \"Kapan jam belajar TPQ berlangsung?\",\n  \"a\": \"Kegiatan belajar dilaksanakan Senin-Jumat pukul 16.00 - 17.30 WIB.\",\n  \"sortOrder\": 7,\n  \"isPublished\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/faqs/:id",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "faqs", ":id"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "7"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Delete FAQ",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/faqs/:id",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "faqs", ":id"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "7"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. WhatsApp Gateway (Fonnte)",
+      "item": [
+        {
+          "name": "Get Fonnte Device Status (via Backend)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/whatsapp/status",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "whatsapp", "status"]
+            }
+          }
+        },
+        {
+          "name": "Send WhatsApp Message (via Backend)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"target\": \"081234567890\",\n  \"message\": \"Assalamu'alaikum, ini adalah pesan uji coba dari Backend PPDB TPQ Khoirul Ummah.\",\n  \"countryCode\": \"62\",\n  \"typing\": false\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/whatsapp/send",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "whatsapp", "send"]
+            }
+          }
+        },
+        {
+          "name": "Notify Applicant by Registration Number",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/whatsapp/notify/{{registrationNumber}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "whatsapp", "notify", "{{registrationNumber}}"]
+            },
+            "description": "Mengirim notifikasi WhatsApp otomatis sesuai status pendaftar saat ini. Isi body `{\"message\": \"...\"}` jika ingin mengirim pesan kustom."
+          }
+        },
+        {
+          "name": "Direct Fonnte API — Check Device",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{fonnteToken}}"
+              }
+            ],
+            "url": {
+              "raw": "https://api.fonnte.com/device",
+              "protocol": "https",
+              "host": ["api", "fonnte", "com"],
+              "path": ["device"]
+            }
+          }
+        },
+        {
+          "name": "Direct Fonnte API — Send Message",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{fonnteToken}}"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "target",
+                  "value": "081234567890",
+                  "type": "text"
+                },
+                {
+                  "key": "message",
+                  "value": "Assalamu'alaikum, pesan uji coba langsung via Fonnte API.",
+                  "type": "text"
+                },
+                {
+                  "key": "countryCode",
+                  "value": "62",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "https://api.fonnte.com/send",
+              "protocol": "https",
+              "host": ["api", "fonnte", "com"],
+              "path": ["send"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
